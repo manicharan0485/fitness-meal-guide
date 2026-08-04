@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>16-Week Fitness & Meal Guide</title>
+<style>
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.10);
+        --glass-bg-strong: rgba(255, 255, 255, 0.16);
+        --glass-border: rgba(255, 255, 255, 0.28);
+        --text: #f5f6fa;
+        --text-dim: rgba(245, 246, 250, 0.72);
+        --text-dimmer: rgba(245, 246, 250, 0.52);
+        --blue: #60a5fa;
+        --blue-strong: #3b82f6;
+        --green: #34d399;
+        --green-strong: #10b981;
+        --orange: #fbbf24;
+        --orange-strong: #f59e0b;
+        --purple: #a78bfa;
+        --radius-lg: 24px;
+        --radius-md: 16px;
+        --radius-sm: 10px;
+        --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        min-height: 100vh;
+        color: var(--text);
+        background: linear-gradient(135deg, #0f0c29 0%, #24243e 45%, #302b63 100%);
+        position: relative;
+        overflow-x: hidden;
+        padding: 20px 20px 60px;
+    }
+
+    /* Ambient animated glass blobs */
+    .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.55;
+        z-index: 0;
+        pointer-events: none;
+    }
+    .blob-1 { width: 480px; height: 480px; background: #3b82f6; top: -180px; left: -120px; animation: drift1 22s ease-in-out infinite; }
+    .blob-2 { width: 420px; height: 420px; background: #10b981; bottom: -160px; right: -100px; animation: drift2 26s ease-in-out infinite; }
+    .blob-3 { width: 360px; height: 360px; background: #a78bfa; top: 40%; left: 45%; animation: drift3 30s ease-in-out infinite; opacity: 0.35; }
+
+    @keyframes drift1 {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(80px, 60px) scale(1.15); }
+    }
+    @keyframes drift2 {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(-70px, -50px) scale(1.1); }
+    }
+    @keyframes drift3 {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+        50% { transform: translate(-45%, -55%) scale(1.2); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .blob { animation: none; }
+        html { scroll-behavior: auto; }
+        * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+    /* Glass base */
+    .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-glass);
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 28px;
+        padding: 44px 24px 36px;
+        border-radius: var(--radius-lg);
+        position: relative;
+        overflow: hidden;
+    }
+    .header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, rgba(96,165,250,0.18), rgba(52,211,153,0.12), rgba(251,191,36,0.14));
+        z-index: -1;
+    }
+    .header h1 {
+        font-size: clamp(1.8em, 4vw, 2.6em);
+        margin-bottom: 10px;
+        letter-spacing: -0.5px;
+    }
+    .header p { font-size: 1.05em; color: var(--text-dim); margin-bottom: 22px; }
+
+    .overall-progress { max-width: 420px; margin: 0 auto; }
+    .overall-progress .op-label {
+        display: flex; justify-content: space-between; font-size: 0.85em;
+        color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .progress-track {
+        height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12);
+        overflow: hidden; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .progress-fill {
+        height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--blue), var(--green));
+        width: 0%; transition: width 0.6s cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 0 12px rgba(96,165,250,0.6);
+    }
+
+    /* Sticky glass tab bar */
+    .tabs-wrap {
+        position: sticky; top: 14px; z-index: 20;
+        margin-bottom: 30px;
+        padding: 8px;
+        border-radius: 999px;
+        display: flex;
+        justify-content: center;
+    }
+    .tabs {
+        display: flex;
+        gap: 6px;
+        position: relative;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .tab-indicator {
+        position: absolute;
+        top: 0; left: 0; height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--blue-strong), var(--purple));
+        box-shadow: 0 4px 18px rgba(96,165,250,0.45);
+        transition: transform 0.35s cubic-bezier(.4,0,.2,1), width 0.35s cubic-bezier(.4,0,.2,1);
+        z-index: 0;
+    }
+
+    .tab-btn {
+        position: relative;
+        z-index: 1;
+        padding: 12px 26px;
+        border: none;
+        background: transparent;
+        color: var(--text-dim);
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 0.98em;
+        font-weight: 600;
+        transition: color 0.3s ease;
+        white-space: nowrap;
+    }
+    .tab-btn.active { color: #fff; }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.45s ease; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section { margin-bottom: 46px; }
+    .section-title {
+        font-size: 1.5em;
+        margin-bottom: 22px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.18);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 22px;
+    }
+
+    /* Reveal-on-scroll */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    .card {
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.35s cubic-bezier(.4,0,.2,1), box-shadow 0.35s ease, background 0.35s ease;
+    }
+    .card:hover {
+        transform: translateY(-8px);
+        background: var(--glass-bg-strong);
+        box-shadow: 0 16px 44px rgba(0,0,0,0.4);
+    }
+
+    .card-image-wrap { position: relative; width: 100%; height: 190px; overflow: hidden; }
+    .card-image {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transition: transform 0.5s ease, filter 0.5s ease;
+    }
+    .card:hover .card-image { transform: scale(1.08); }
+    .card-image-wrap::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(to top, rgba(15,12,41,0.75) 0%, rgba(15,12,41,0) 55%);
+    }
+
+    .chip {
+        position: absolute; left: 12px; bottom: 10px; z-index: 2;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.78em;
+        font-weight: 700;
+        color: #fff;
+        background: rgba(0,0,0,0.35);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255,255,255,0.25);
+    }
+    .chip.workout { background: rgba(59,130,246,0.55); }
+    .chip.meal { background: rgba(16,185,129,0.55); }
+    .chip.walk { background: rgba(245,158,11,0.55); }
+
+    .card-header {
+        padding: 16px 20px;
+        font-size: 1.15em;
+        font-weight: 700;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .card-header .cat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cat-dot.workout { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+    .cat-dot.meal { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .cat-dot.walk { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+
+    .card-body { padding: 18px 20px 20px; flex-grow: 1; display: flex; flex-direction: column; }
+    .card-info { margin-bottom: 16px; }
+    .card-info strong { display: block; margin-bottom: 8px; font-size: 1.02em; color: #fff; }
+    .card-info p { color: var(--text-dim); line-height: 1.6; font-size: 0.92em; }
+
+    .card-link {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 11px 18px;
+        color: #fff;
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.92em;
+        border: 1px solid rgba(255,255,255,0.25);
+        background: rgba(255,255,255,0.08);
+        transition: all 0.3s ease;
+    }
+    .card-link:hover { transform: translateX(4px); }
+    .card-link.workout:hover { background: rgba(59,130,246,0.35); border-color: var(--blue); }
+    .card-link.meal:hover { background: rgba(16,185,129,0.35); border-color: var(--green); }
+    .card-link.walk:hover { background: rgba(245,158,11,0.35); border-color: var(--orange); }
+
+    /* Schedule */
+    .schedule-toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .schedule-toolbar .st-label { color: var(--text-dim); font-size: 0.9em; }
+    .reset-btn {
+        padding: 8px 16px; border-radius: 999px; border: 1px solid var(--glass-border);
+        background: var(--glass-bg); color: var(--text); font-size: 0.85em; font-weight: 600;
+        cursor: pointer; transition: all 0.25s ease;
+    }
+    .reset-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .schedule-table { border-radius: var(--radius-md); overflow: hidden; margin-bottom: 40px; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+        background: rgba(255,255,255,0.08);
+        color: var(--text);
+        padding: 16px 18px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.85em;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    td { padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.95em; }
+    tr:last-child td { border-bottom: none; }
+    tr.day-row { transition: background 0.25s ease; }
+    tr.day-row:hover { background: rgba(255,255,255,0.06); }
+    tr.day-row.done { background: rgba(52,211,153,0.09); }
+    tr.day-row.done td.day-name { text-decoration: line-through; opacity: 0.6; }
+
+    .day-check {
+        width: 22px; height: 22px; border-radius: 7px;
+        border: 2px solid rgba(255,255,255,0.4);
+        cursor: pointer; appearance: none; -webkit-appearance: none;
+        position: relative; flex-shrink: 0;
+        transition: all 0.25s ease;
+    }
+    .day-check:checked { background: var(--green-strong); border-color: var(--green-strong); }
+    .day-check:checked::after {
+        content: "✓"; position: absolute; inset: 0; display: flex;
+        align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 700;
+    }
+    .day-check:hover { border-color: var(--green); }
+
+    .badge-pill { padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85em; display: inline-block; }
+    .badge-strength { background: rgba(96,165,250,0.2); color: #93c5fd; }
+    .badge-walk { background: rgba(251,191,36,0.2); color: #fcd34d; }
+    .badge-rest { background: rgba(167,139,250,0.2); color: #c4b5fd; }
+
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; margin-top: 26px; }
+    .metric-card { padding: 22px; border-radius: var(--radius-md); text-align: center; transition: transform 0.3s ease; }
+    .metric-card:hover { transform: translateY(-6px); }
+    .metric-label { color: var(--text-dim); font-size: 0.85em; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    .metric-value { font-size: 2.1em; font-weight: 800; background: linear-gradient(135deg, var(--blue), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .metric-sub { color: var(--text-dimmer); margin-top: 6px; font-size: 0.85em; }
+
+    .results-panel { padding: 30px; border-radius: var(--radius-lg); }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 20px; }
+    .result-item {
+        padding: 18px; border-radius: var(--radius-sm);
+        background: rgba(255,255,255,0.06);
+        border-left: 4px solid var(--blue);
+        transition: transform 0.3s ease, background 0.3s ease;
+    }
+    .result-item:hover { transform: translateX(4px); background: rgba(255,255,255,0.11); }
+    .result-item strong { display: block; margin-bottom: 6px; }
+    .result-item p { color: var(--text-dim); font-size: 0.92em; }
+    .result-item.i1 { border-color: var(--blue); }
+    .result-item.i2 { border-color: var(--purple); }
+    .result-item.i3 { border-color: var(--green); }
+    .result-item.i4 { border-color: var(--orange); }
+
+    footer.credit { text-align: center; margin-top: 40px; color: var(--text-dimmer); font-size: 0.82em; }
+
+    @media (max-width: 768px) {
+        body { padding: 14px 14px 40px; }
+        .header { padding: 30px 18px 26px; }
+        .tabs-wrap { top: 8px; }
+        .tab-btn { padding: 10px 18px; font-size: 0.9em; }
+        .grid { grid-template-columns: 1fr; }
+        table { font-size: 0.82em; }
+        td, th { padding: 12px 10px; }
+        .schedule-table { overflow-x: auto; display: block; }
+    }
+
+    @media (max-width: 480px) {
+        .header h1 { font-size: 1.5em; }
+        .card-header { font-size: 1.02em; }
+    }
+</style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="container">
+        <div class="header glass">
+            <h1>💪 16-Week Fitness Guide</h1>
+            <p>Complete workout + nutrition plan with visual resources</p>
+            <div class="overall-progress">
+                <div class="op-label">
+                    <span>This week's progress</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs-wrap glass">
+            <div class="tabs" id="tabsRow">
+                <span class="tab-indicator" id="tabIndicator"></span>
+                <button class="tab-btn active" data-tab="workouts">Workouts</button>
+                <button class="tab-btn" data-tab="meals">Meals</button>
+                <button class="tab-btn" data-tab="schedule">Weekly Schedule</button>
+            </div>
+        </div>
+
+        <!-- WORKOUTS TAB -->
+        <div id="workouts" class="tab-content active">
+            <div class="section">
+                <h2 class="section-title">💪 Strength Exercises</h2>
+                <div class="grid">
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=500&h=350&fit=crop" alt="Push-ups" class="card-image" loading="lazy">
+                            <span class="chip workout">4 × 12-15</span>
+                        </div>
+                        <div class="card-header"><span>Push-ups</span><span class="cat-dot workout"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>12-15 reps × 4 sets</strong>
+                                <p>Hands shoulder-width apart. Lower chest to ground. Full range of motion. Perfect for building chest, shoulders, and triceps.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=push+ups+proper+form+tutorial" target="_blank" class="card-link workout">Watch Tutorial →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=500&h=350&fit=crop" alt="Squats" class="card-image" loading="lazy">
+                            <span class="chip workout">4 × 15-20</span>
+                        </div>
+                        <div class="card-header"><span>Bodyweight Squats</span><span class="cat-dot workout"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>15-20 reps × 4 sets</strong>
+                                <p>Feet shoulder-width apart. Lower hips back like sitting in a chair. Knees stay over toes. Targets quads, glutes, and hamstrings.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=bodyweight+squats+perfect+form" target="_blank" class="card-link workout">Watch Tutorial →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1714646442330-9068099f5521?w=500&h=350&fit=crop" alt="Plank" class="card-image" loading="lazy">
+                            <span class="chip workout">3 × 45-60s</span>
+                        </div>
+                        <div class="card-header"><span>Plank Hold</span><span class="cat-dot workout"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>45-60 seconds × 3 sets</strong>
+                                <p>Body in straight line from head to heels. Core tight, no sagging hips. Essential core strengthening exercise for belly fat reduction.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=plank+exercise+proper+form" target="_blank" class="card-link workout">Watch Tutorial →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1635031520206-2bbe2dfa4d68?w=500&h=350&fit=crop" alt="Glute Bridges" class="card-image" loading="lazy">
+                            <span class="chip workout">3 × 15-20</span>
+                        </div>
+                        <div class="card-header"><span>Glute Bridges</span><span class="cat-dot workout"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>15-20 reps × 3 sets</strong>
+                                <p>Lie on back, knees bent, feet flat. Push through heels to lift hips up. Squeeze glutes at top. Builds powerful glutes and hamstrings.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=glute+bridges+exercise+tutorial" target="_blank" class="card-link workout">Watch Tutorial →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1599818965433-6911c964993c?w=500&h=350&fit=crop" alt="Mountain Climbers" class="card-image" loading="lazy">
+                            <span class="chip workout">3 × 20</span>
+                        </div>
+                        <div class="card-header"><span>Mountain Climbers</span><span class="cat-dot workout"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>20 total × 3 sets</strong>
+                                <p>Plank position. Drive knees toward chest alternately in fast pace. Keep hips stable. Excellent cardio + core combo exercise.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=mountain+climbers+exercise+form" target="_blank" class="card-link workout">Watch Tutorial →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1764889746092-2fa5818b2a23?w=500&h=350&fit=crop" alt="Walking" class="card-image" loading="lazy">
+                            <span class="chip walk">40-50 min</span>
+                        </div>
+                        <div class="card-header"><span>Brisk Walking</span><span class="cat-dot walk"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>40-50 min × Tuesday</strong>
+                                <p>Pace 5-6 km/h (can talk, not sing). Swing arms actively. Upright posture. Burns 250-300 kcal and targets belly fat.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=proper+brisk+walking+technique" target="_blank" class="card-link walk">Learn More →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEALS TAB -->
+        <div id="meals" class="tab-content">
+            <div class="section">
+                <h2 class="section-title">🥗 Breakfast Options</h2>
+                <div class="grid">
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=500&h=350&fit=crop" alt="Eggs Toast" class="card-image" loading="lazy">
+                            <span class="chip meal">450 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Eggs + Toast</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~450 kcal | 25g protein</strong>
+                                <p>3 eggs + 2 slices whole wheat toast + 1 tbsp peanut butter + banana. Perfect high-protein breakfast to start your day strong.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=scrambled+eggs+whole+wheat+toast+breakfast" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1530259152377-3a014e1092e0?w=500&h=350&fit=crop" alt="Greek Yogurt" class="card-image" loading="lazy">
+                            <span class="chip meal">440 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Greek Yogurt Bowl</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~440 kcal | 28g protein</strong>
+                                <p>200g Greek yogurt + granola + mixed berries + honey. High protein, probiotics, and antioxidants for optimal health.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=greek+yogurt+granola+berries+breakfast+bowl" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1610406765661-57646c40da59?w=500&h=350&fit=crop" alt="Oatmeal" class="card-image" loading="lazy">
+                            <span class="chip meal">420 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Oatmeal Power</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~420 kcal | 22g protein</strong>
+                                <p>50g oats + peanut butter + banana + honey. Slow-digesting carbs keep you full longer and stabilize blood sugar.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=healthy+oatmeal+breakfast+peanut+butter" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">🍲 Lunch & Dinner Options</h2>
+                <div class="grid">
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1516714435131-44d6b64dc6a2?w=500&h=350&fit=crop" alt="Chickpea Curry" class="card-image" loading="lazy">
+                            <span class="chip meal">550 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Chickpea Curry</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~550 kcal | 35g protein</strong>
+                                <p>1 cup chickpeas + coconut milk + spices + 1.5 cups brown rice + vegetables. Complete meal with fiber and plant-based protein.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=chickpea+curry+recipe+brown+rice" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1619683548293-c74defe8d5d2?w=500&h=350&fit=crop" alt="Tofu Stir-fry" class="card-image" loading="lazy">
+                            <span class="chip meal">470 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Tofu Stir-fry</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~470 kcal | 30g protein</strong>
+                                <p>250g firm tofu + colorful vegetables + 1 cup quinoa + sesame oil. Quick, healthy, and packed with complete proteins.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=tofu+stir+fry+vegetables+healthy" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=500&h=350&fit=crop" alt="Lentil Soup" class="card-image" loading="lazy">
+                            <span class="chip meal">520 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Lentil Soup</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~520 kcal | 36g protein</strong>
+                                <p>1 cup lentils + vegetables + broth + whole wheat bread + hummus. Warming, filling, and perfect for meal prep.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=healthy+lentil+soup+recipe" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500&h=350&fit=crop" alt="Paneer" class="card-image" loading="lazy">
+                            <span class="chip meal">500 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Paneer Tikka Masala</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~500 kcal | 32g protein</strong>
+                                <p>200g paneer grilled + tomato sauce + basmati rice + vegetables. Rich in calcium and high-quality protein for muscle building.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=paneer+tikka+masala+recipe" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+
+                    <div class="card glass reveal">
+                        <div class="card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1708782340380-536df8cf6784?w=500&h=350&fit=crop" alt="Dal" class="card-image" loading="lazy">
+                            <span class="chip meal">490 kcal</span>
+                        </div>
+                        <div class="card-header"><span>Dal Makhani</span><span class="cat-dot meal"></span></div>
+                        <div class="card-body">
+                            <div class="card-info">
+                                <strong>~490 kcal | 30g protein</strong>
+                                <p>Mixed lentils + kidney beans + cream + rice + roti. Traditional comfort food loaded with nutrients and muscle-building protein.</p>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=dal+makhani+recipe+indian" target="_blank" class="card-link meal">View Recipe →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHEDULE TAB -->
+        <div id="schedule" class="tab-content">
+            <div class="schedule-toolbar">
+                <span class="st-label">Click a day to mark it complete — resets weekly.</span>
+                <button class="reset-btn" id="resetWeek">↺ Reset Week</button>
+            </div>
+
+            <div class="schedule-table glass">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Day</th>
+                            <th>Activity Type</th>
+                            <th>Duration</th>
+                            <th>Intensity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+                        <tr class="day-row" data-day="Monday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Monday</td>
+                            <td>Upper Body Strength</td>
+                            <td>40 minutes</td>
+                            <td><span class="badge-pill badge-strength">Hard</span></td>
+                        </tr>
+                        <tr class="day-row" data-day="Tuesday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Tuesday</td>
+                            <td>Brisk Walk</td>
+                            <td>40-50 minutes</td>
+                            <td><span class="badge-pill badge-walk">Medium-Hard</span></td>
+                        </tr>
+                        <tr class="day-row" data-day="Wednesday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Wednesday</td>
+                            <td>Lower Body Strength</td>
+                            <td>40 minutes</td>
+                            <td><span class="badge-pill badge-strength">Hard</span></td>
+                        </tr>
+                        <tr class="day-row" data-day="Thursday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Thursday</td>
+                            <td>Casual Walk</td>
+                            <td>30-45 minutes</td>
+                            <td><span class="badge-pill badge-walk">Easy</span></td>
+                        </tr>
+                        <tr class="day-row" data-day="Friday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Friday</td>
+                            <td>Full Body + Core</td>
+                            <td>40 minutes</td>
+                            <td><span class="badge-pill badge-strength">Hard</span></td>
+                        </tr>
+                        <tr class="day-row" data-day="Saturday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Saturday</td>
+                            <td>Rest or Leisure Walk</td>
+                            <td>30-60 minutes</td>
+                            <td><span class="badge-pill badge-rest">Very Easy</span></td>
+                        </tr>
+                        <tr class="day-row" data-day="Sunday">
+                            <td><input type="checkbox" class="day-check"></td>
+                            <td class="day-name">Sunday</td>
+                            <td>Complete Rest & Recovery</td>
+                            <td>—</td>
+                            <td><span class="badge-pill badge-rest">Recovery</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📊 Daily Nutrition Targets</h2>
+                <div class="metrics">
+                    <div class="metric-card glass">
+                        <div class="metric-label">Calories</div>
+                        <div class="metric-value" data-count="2200">0</div>
+                        <p class="metric-sub">per day</p>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-label">Protein</div>
+                        <div class="metric-value" data-count="165" data-suffix="g">0</div>
+                        <p class="metric-sub">daily target</p>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-label">Water</div>
+                        <div class="metric-value" data-static="3-4L">3-4L</div>
+                        <p class="metric-sub">throughout day</p>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-label">Sleep</div>
+                        <div class="metric-value" data-static="7-9h">7-9h</div>
+                        <p class="metric-sub">every night</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section results-panel glass">
+                <h2 class="section-title" style="margin-top: 0;">🎯 Expected Results (16 Weeks)</h2>
+                <div class="results-grid">
+                    <div class="result-item i1">
+                        <strong>Weight Loss</strong>
+                        <p>From 97.5 kg → 85.5 kg (-12 kg)</p>
+                    </div>
+                    <div class="result-item i2">
+                        <strong>Belly Fat</strong>
+                        <p>Visibly reduced, more defined abs</p>
+                    </div>
+                    <div class="result-item i3">
+                        <strong>Muscle Gain</strong>
+                        <p>Visible arm and leg definition</p>
+                    </div>
+                    <div class="result-item i4">
+                        <strong>Strength</strong>
+                        <p>Push-ups and squats reps double</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="credit">Stay consistent — small daily wins compound over 16 weeks.</footer>
+    </div>
+
+    <script>
+        // ---- Tab switching with sliding glass indicator ----
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const indicator = document.getElementById('tabIndicator');
+
+        function moveIndicator(btn) {
+            indicator.style.width = btn.offsetWidth + 'px';
+            indicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+        }
+
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            tabBtns.forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            btn.classList.add('active');
+            moveIndicator(btn);
+            revealVisible();
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab, btn));
+        });
+
+        window.addEventListener('load', () => moveIndicator(document.querySelector('.tab-btn.active')));
+        window.addEventListener('resize', () => moveIndicator(document.querySelector('.tab-btn.active')));
+
+        // ---- Scroll reveal ----
+        const revealEls = document.querySelectorAll('.reveal');
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => io.observe(el));
+        function revealVisible() {
+            revealEls.forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+            });
+        }
+        revealVisible();
+
+        // ---- Animated metric counters ----
+        const counters = document.querySelectorAll('.metric-value[data-count]');
+        const counterIO = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const target = parseInt(el.dataset.count, 10);
+                const suffix = el.dataset.suffix || '';
+                const duration = 900;
+                const start = performance.now();
+                function tick(now) {
+                    const p = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.textContent = Math.round(target * eased).toLocaleString() + suffix;
+                    if (p < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+                counterIO.unobserve(el);
+            });
+        }, { threshold: 0.4 });
+        counters.forEach(c => counterIO.observe(c));
+
+        // ---- Weekly schedule tracker (localStorage) ----
+        const STORAGE_KEY = 'fitnessGuide.weekProgress';
+
+        function getWeekState() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+            catch { return {}; }
+        }
+        function saveWeekState(state) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+        function updateProgressBar() {
+            const rows = document.querySelectorAll('.day-row');
+            const done = document.querySelectorAll('.day-row.done').length;
+            const pct = Math.round((done / rows.length) * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressPercent').textContent = pct + '%';
+        }
+
+        const weekState = getWeekState();
+        document.querySelectorAll('.day-row').forEach(row => {
+            const day = row.dataset.day;
+            const checkbox = row.querySelector('.day-check');
+            if (weekState[day]) {
+                checkbox.checked = true;
+                row.classList.add('done');
+            }
+            checkbox.addEventListener('change', () => {
+                row.classList.toggle('done', checkbox.checked);
+                const state = getWeekState();
+                state[day] = checkbox.checked;
+                saveWeekState(state);
+                updateProgressBar();
+            });
+        });
+        updateProgressBar();
+
+        document.getElementById('resetWeek').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            document.querySelectorAll('.day-row').forEach(row => {
+                row.classList.remove('done');
+                row.querySelector('.day-check').checked = false;
+            });
+            updateProgressBar();
+        });
+    </script>
+</body>
+</html>
